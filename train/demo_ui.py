@@ -292,6 +292,8 @@ class PinyinInputDemo:
                 continue
             if py == C2P_NON:
                 display_py = "—"
+            elif py == C2P_UNK:
+                display_py = "Unk"
             lines.append(f"{ch}    {display_py}")
         self._set_c2p_output("\n".join(lines))
         self.c2p_status_label.configure(text=f"共转换 {len(results)} 个字符")
@@ -308,7 +310,13 @@ class PinyinInputDemo:
         logits = self.c2p_model(x, lengths)
         preds = logits.argmax(dim=-1).squeeze(0).tolist()
         pinyin_tokens = self.pinyin_vocab.decode(preds[: len(chars)])
-        return list(zip(chars, pinyin_tokens))
+        # OOV 字符直接返回 <unk>，而不是模型可能输出的 <non> 或任意拼音
+        results = []
+        for ch, py in zip(chars, pinyin_tokens):
+            if ch not in self.char_vocab.stoi:
+                py = C2P_UNK
+            results.append((ch, py))
+        return results
 
     def _set_c2p_output(self, text):
         self.c2p_output.configure(state="normal")

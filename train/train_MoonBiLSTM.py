@@ -140,6 +140,11 @@ def main():
     if not char_seqs:
         raise ValueError("没有有效样本，请检查语料")
 
+    # 让 <unk> 字符学习到 <unk> 标签，使 OOV 字符直接输出 <unk> 而不是 <non>
+    for _ in range(100):
+        char_seqs.append([UNK])
+        pinyin_seqs.append([UNK])
+
     # ---------- 构建词表 ----------
     char_vocab = Vocab(specials=[PAD, UNK]).build(char_seqs)
     pinyin_vocab = Vocab(specials=[PAD, UNK, "<non>"]).build(pinyin_seqs)
