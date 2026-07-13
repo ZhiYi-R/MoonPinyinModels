@@ -13,7 +13,9 @@ tensorboard = "*"
 jieba = "*"
 matplotlib = "*"
 tqdm = ">=4.68.4,<5"
+onnx = ">=1.22.0,<2"
 
 [pypi-dependencies]
 ttkbootstrap = ">=1.20.4, <2"
 pypinyin = "*"
+onnxruntime-gpu = ">=1.24.0,<1.26.0"
