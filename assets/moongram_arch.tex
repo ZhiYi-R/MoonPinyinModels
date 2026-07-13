@@ -1,0 +1,81 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{ctex}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, shadows}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >=Stealth,
+    thick arrow/.style={->, line width=2pt, draw=black},
+    block/.style n args={1}{
+        rectangle, rounded corners=4pt,
+        draw=black, line width=1.2pt,
+        minimum width=2.0cm, minimum height=0.7cm,
+        align=center,
+        fill=#1
+    },
+    op/.style={
+        circle, draw=black, line width=1.2pt,
+        minimum size=0.6cm, fill=white,
+        font=\sffamily\small
+    },
+    act/.style={
+        circle, draw=black, line width=1.2pt,
+        minimum size=0.6cm, fill=yellow!50,
+        font=\sffamily\small
+    }
+]
+
+\definecolor{cstate}{RGB}{198,224,180}
+\definecolor{cemb}{RGB}{187,222,251}
+\definecolor{cmlp}{RGB}{226,240,217}
+\definecolor{clin}{RGB}{234,214,242}
+\definecolor{cout}{RGB}{252,205,205}
+
+\node[block={cstate}] (w1) {$w_1$};
+\node[block={cstate}, right=0.5cm of w1] (w2) {$w_2$};
+\node[block={cstate}, right=0.5cm of w2] (w3) {$w_3$};
+
+\node[block={cemb}, above=0.6cm of w1] (e1) {Embed};
+\node[block={cemb}, above=0.6cm of w2] (e2) {Embed};
+\node[block={cemb}, above=0.6cm of w3] (e3) {Embed};
+
+\node[op, above=0.7cm of e2] (add) {$+$};
+\node[block={cemb}, right=0.5cm of add] (pos) {Pos\\Enc};
+\node[op, above=0.7cm of add] (drop1) {$\times$};
+\node[block={cmlp}, above=0.6cm of drop1] (reshape) {reshape\\$(B, 384)$};
+\node[block={cmlp}, above=0.5cm of reshape] (linear1) {Linear\\384 → 512};
+\node[block={cmlp}, above=0.4cm of linear1] (norm) {LayerNorm};
+\node[act, above=0.4cm of norm] (tanh) {tanh};
+\node[op, above=0.4cm of tanh] (drop2) {$\times$};
+\node[block={cemb}, above=0.6cm of drop2] (linear2) {Linear\\512 → 128};
+\node[block={cemb}, above=0.6cm of linear2] (wt) {weight-tied\\output};
+\node[block={cout}, above=0.6cm of wt] (output) {Logits\\$(B, 50000)$};
+
+\foreach \i in {1,2,3} {
+    \draw[thick arrow] (w\i) -- (e\i);
+    \draw[thick arrow] (e\i) -- (add);
+}
+\draw[thick arrow] (pos) -- (add);
+\draw[thick arrow] (add) -- (drop1);
+\draw[thick arrow] (drop1) -- (reshape);
+\draw[thick arrow] (reshape) -- (linear1);
+\draw[thick arrow] (linear1) -- (norm);
+\draw[thick arrow] (norm) -- (tanh);
+\draw[thick arrow] (tanh) -- (drop2);
+\draw[thick arrow] (drop2) -- (linear2);
+\draw[thick arrow] (linear2) -- (wt);
+\draw[thick arrow] (wt) -- (output);
+
+\node[below=0.15cm of w2, font=\sffamily\footnotesize] {Input $(B, 3)$};
+\node[right=0.1cm of drop1, font=\sffamily\footnotesize] {Dropout};
+\node[right=0.1cm of drop2, font=\sffamily\footnotesize] {Dropout};
+
+\begin{scope}[on background layer]
+    \node[draw=black, dashed, line width=1.0pt, rounded corners=8pt, fill=cmlp!30, fit=(linear1)(norm)(tanh)(drop2), inner sep=0.2cm] (mlp) {};
+\end{scope}
+\node[right=0.1cm of mlp, font=\sffamily\footnotesize] {MLP};
+
+\end{tikzpicture}
+\end{document}

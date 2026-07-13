@@ -1,0 +1,55 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{ctex}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, shadows}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >=Stealth,
+    thick arrow/.style={->, line width=2pt, draw=black},
+    block/.style n args={1}{
+        rectangle, rounded corners=4pt,
+        draw=black, line width=1.2pt,
+        minimum width=2.8cm, minimum height=0.9cm,
+        align=center,
+        fill=#1
+    },
+    op/.style={
+        circle, draw=black, line width=1.2pt,
+        minimum size=0.7cm, fill=white,
+        font=\sffamily\small
+    },
+    act/.style={
+        circle, draw=black, line width=1.2pt,
+        minimum size=0.7cm, fill=yellow!50,
+        font=\sffamily\small
+    }
+]
+
+\definecolor{cstate}{RGB}{198,224,180}
+\definecolor{cemb}{RGB}{187,222,251}
+\definecolor{clstm}{RGB}{226,240,217}
+\definecolor{clin}{RGB}{234,214,242}
+\definecolor{cout}{RGB}{252,205,205}
+
+\node[block={cstate}] (input) {Input\\字序列};
+\node[block={cemb}, above=0.8cm of input] (embed) {Embedding\\5072 → 128};
+\node[op, above=0.7cm of embed] (drop1) {$\times$};
+\node[block={clstm}, above=0.7cm of drop1] (lstm) {BiLSTM ×2\\hidden 256 → 512};
+\node[op, above=0.7cm of lstm] (drop2) {$\times$};
+\node[block={clin}, above=0.7cm of drop2] (linear) {Linear\\512 → 1208};
+\node[block={cout}, above=0.7cm of linear] (output) {Output\\拼音 logits};
+
+\draw[thick arrow] (input) -- (embed);
+\draw[thick arrow] (embed) -- (drop1);
+\draw[thick arrow] (drop1) -- (lstm);
+\draw[thick arrow] (lstm) -- (drop2);
+\draw[thick arrow] (drop2) -- (linear);
+\draw[thick arrow] (linear) -- (output);
+
+\node[left=0.1cm of drop1, font=\sffamily\footnotesize] {Dropout};
+\node[right=0.1cm of drop2, font=\sffamily\footnotesize] {Dropout};
+
+\end{tikzpicture}
+\end{document}
