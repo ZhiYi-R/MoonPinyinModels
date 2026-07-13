@@ -1,0 +1,24 @@
+# IDE/Agnets文件
+**AGENTS.md**
+**CLAUDE.md**
+.vscode
+.devin
+
+# Tensorboard日志
+logs/
+
+# Checkpoint
+ckpts
+
+# 本地资源文件
+.venv
+.pixi
+pixi.lock
+/data
+!.pixi/config.toml
+
+# 临时文件
+**__pycache__**
+/tmp
+
+

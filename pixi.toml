@@ -1,0 +1,19 @@
+[workspace]
+name = "moonpinyin"
+channels = ["conda-forge"]
+platforms = [
+    { platform = "win-64", cuda = "12.6" },
+    { platform = "linux-64", cuda = "12.6" }
+]
+
+[dependencies]
+python = "3.12.*"
+pytorch = "*"
+tensorboard = "*"
+jieba = "*"
+matplotlib = "*"
+tqdm = ">=4.68.4,<5"
+
+[pypi-dependencies]
+ttkbootstrap = ">=1.20.4, <2"
+pypinyin = "*"
